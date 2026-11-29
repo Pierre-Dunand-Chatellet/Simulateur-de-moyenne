@@ -1,16 +1,12 @@
-/* Simulateur de moyenne, identité « bulletin scolaire » (2026-11-15) : la page se lit comme un
-   bulletin de notes. Fond papier clair, tableau à en-tête bleu marine, moyenne en grand dans un
-   encadré marine. Texte en Schibsted Grotesk, la police du portfolio. Le thème suit l'appareil. */
-
 :root {
   --bg: #f4f2ee;
   --surface: #ffffff;
   --surface-2: #e9eef4;
   --text: #1d1f24;
-  --text-soft: #4f545e;      /* 7,4:1 sur le fond */
+  --text-soft: #4f545e;
   --line: rgba(29, 31, 36, 0.14);
   --line-strong: rgba(29, 31, 36, 0.45);
-  --accent: #1f4e79;         /* bleu marine du bulletin : blanc dessus 8,9:1 */
+  --accent: #1f4e79;
   --accent-soft: #dde7f2;
   --accent-text: #1f4e79;
   --sur-accent: #ffffff;
@@ -31,7 +27,7 @@
     --text-soft: #a9afba;
     --line: rgba(232, 234, 238, 0.14);
     --line-strong: rgba(232, 234, 238, 0.45);
-    --accent: #8db8e6;       /* bleu clair : texte sombre dessus 8,6:1 */
+    --accent: #8db8e6;
     --accent-soft: #1d3147;
     --accent-text: #8db8e6;
     --sur-accent: #12161c;
@@ -62,8 +58,6 @@ body {
   border: 0;
 }
 
-/* Barre du haut : le monogramme ramène au portfolio */
-
 .topbar {
   height: 64px;
   display: flex;
@@ -88,8 +82,6 @@ body {
   letter-spacing: 0.14em;
   text-transform: uppercase;
 }
-
-/* Disposition asymétrique : tableau à gauche, résultats à droite */
 
 .layout {
   max-width: 1080px;
@@ -123,8 +115,6 @@ h3 { font-size: 14px; letter-spacing: 0.02em; }
   font-size: 15px;
   max-width: 58ch;
 }
-
-/* Tableau */
 
 .table-wrap {
   background: var(--surface);
@@ -169,8 +159,6 @@ tbody tr:last-child td { border-bottom: 0; }
   line-height: 1.7;
 }
 
-/* Champs */
-
 input[type="text"],
 input[type="number"] {
   font-family: inherit;
@@ -200,7 +188,7 @@ input:disabled {
 }
 
 input[type="checkbox"] {
-  width: 24px;      /* cible tactile d'au moins 24 px (WCAG 2.5.8) */
+  width: 24px;
   height: 24px;
   min-width: 24px;
   flex-shrink: 0;
@@ -208,15 +196,12 @@ input[type="checkbox"] {
   cursor: pointer;
 }
 
-/* Curseurs (note et écart). La partie remplie de la piste vient de --fill,
-   posée en JS ; Firefox utilise ::-moz-range-progress à la place. */
-
 input[type="range"] {
   -webkit-appearance: none;
   appearance: none;
   --fill: 0%;
   width: 110px;
-  height: 32px; /* zone cliquable plus haute que la piste */
+  height: 32px;
   margin: 0;
   padding: 0;
   background: transparent;
@@ -232,7 +217,7 @@ input[type="range"]::-webkit-slider-thumb {
   appearance: none;
   width: 18px;
   height: 18px;
-  margin-top: -7px; /* centre le curseur sur la piste de 4px */
+  margin-top: -7px;
   border-radius: 50%;
   background: var(--accent);
   border: 2px solid var(--bg);
@@ -258,7 +243,6 @@ input[type="range"]::-moz-range-thumb {
 }
 input[type="range"]:focus-visible { box-shadow: none; }
 
-/* Note pas encore saisie : curseur creux au milieu, piste vide */
 input[type="range"].is-unset::-webkit-slider-thumb { background: var(--bg); box-shadow: 0 0 0 1.5px var(--text-soft); }
 input[type="range"].is-unset::-moz-range-thumb { background: var(--bg); box-shadow: 0 0 0 1.5px var(--text-soft); }
 input[type="range"].is-unset::-moz-range-progress { background: transparent; }
@@ -271,7 +255,6 @@ input[type="range"]:disabled { opacity: 0.4; cursor: not-allowed; }
   gap: 10px;
 }
 
-/* Bouton ★ : matière à privilégier, seulement sur les lignes « à venir » */
 .star-btn {
   width: 28px;
   height: 28px;
@@ -307,8 +290,6 @@ input[type="range"]:disabled { opacity: 0.4; cursor: not-allowed; }
 }
 .del-btn:hover { color: var(--bad); border-color: var(--line-strong); }
 .del-btn:active { transform: scale(0.94); }
-
-/* Boutons : pastilles, comme sur le portfolio */
 
 .btn {
   font-family: var(--f-mono);
@@ -348,11 +329,6 @@ input[type="range"]:disabled { opacity: 0.4; cursor: not-allowed; }
   margin-top: 14px;
 }
 
-/* Colonne de droite */
-
-/* La colonne s'étire sur la hauteur du tableau et c'est son contenu qui
-   reste collé : il s'arrête ainsi à la fin du tableau au lieu de glisser
-   par-dessus la grille des coefficients (le sticky prenait toute la page). */
 .col-side { align-self: stretch; }
 .side-sticky {
   position: sticky;
@@ -462,8 +438,6 @@ input[type="range"]:disabled { opacity: 0.4; cursor: not-allowed; }
 .field-result.is-bad { color: var(--bad); }
 .field-result.is-ok { color: var(--accent-text); }
 
-/* Coefficients du bac */
-
 .coef-groups {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -524,8 +498,6 @@ input[type="range"]:disabled { opacity: 0.4; cursor: not-allowed; }
 .coef-actions { margin-top: 16px; }
 .coef-actions .field-help { max-width: 60ch; }
 
-/* Adaptation aux petits écrans */
-
 @media (max-width: 860px) {
   .layout {
     grid-template-columns: minmax(0, 1fr);
@@ -539,8 +511,6 @@ input[type="range"]:disabled { opacity: 0.4; cursor: not-allowed; }
 @media (max-width: 560px) {
   .topbar { padding: 0 16px; }
   thead { display: none; }
-  /* Carte par matière : nom, puis coef + « à venir », puis la note
-     avec son curseur sur toute la largeur (plus facile au pouce). */
   tbody tr {
     display: grid;
     grid-template-columns: auto 1fr auto;
@@ -584,15 +554,11 @@ input[type="range"]:disabled { opacity: 0.4; cursor: not-allowed; }
   .btn:active, .del-btn:active, .star-btn:active { transform: none; }
 }
 
-/* Focus clavier : un contour visible sur tout ce qu'on atteint avec Tab.
-   :focus-visible ne s'affiche pas au clic souris, seulement au clavier. */
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
 
-/* Pied de page : retour au portfolio et mentions légales (le simulateur garde vos notes dans le
-   navigateur, voir mentions légales). */
 .pied {
   max-width: 1080px;
   margin: 0 auto;
@@ -612,9 +578,6 @@ input[type="range"]:disabled { opacity: 0.4; cursor: not-allowed; }
 }
 .pied a:hover { color: var(--accent-text); }
 
-/* ===== Bulletin scolaire (2026-11-15) =====
-   Plus de petites capitales espacées : étiquettes et boutons en phrase normale.
-   Les chiffres restent alignés (tabular-nums) sans police mono. */
 .topbar-title, h1, h2, h3, thead th, .btn, .card-label, .mention, .field-label, .pied, .cell-label {
   text-transform: none; letter-spacing: 0;
 }
@@ -634,7 +597,6 @@ thead th { background: var(--accent); color: var(--sur-accent); font-size: 13px;
 .btn-primary { color: var(--sur-accent); }
 .btn-primary:hover { background: var(--text); border-color: var(--text); color: var(--bg); }
 .mention { font-size: 13px; font-weight: 700; border-radius: 6px; }
-/* La moyenne : l'encadré marine du bulletin. */
 .card.readout { background: var(--accent); border-color: var(--accent); color: var(--sur-accent); }
 .card.readout .card-label, .card.readout .readout-meta { color: var(--sur-accent); }
 .card.readout .readout-value { font-weight: 900; color: var(--sur-accent); }

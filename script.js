@@ -37,7 +37,6 @@ let objectif = loadObjectif();
 function loadRows() {
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-    // Lecture tolérante : les anciennes sauvegardes n'ont pas de champ "priority".
     if (Array.isArray(saved) && saved.length) {
       return saved.map(r => ({
         name: r.name ?? '',
@@ -62,7 +61,6 @@ function loadObjectif() {
       const e = parseFloat(saved.ecart);
       return {
         target: saved.target == null ? '' : String(saved.target),
-        // Écart ramené entre 0 et 5, par pas de 0,5
         ecart: isNaN(e) ? 0 : Math.min(5, Math.max(0, Math.round(e * 2) / 2))
       };
     }
@@ -79,12 +77,10 @@ function num(v) {
   return isNaN(n) ? 0 : n;
 }
 
-// Format français à deux décimales : 12.5 -> "12,50"
 function fmt(n) {
   return n.toFixed(2).replace('.', ',');
 }
 
-// Ramène une saisie entre 0 et 20. Une saisie vide ou invalide reste vide.
 function clampNote(v) {
   const n = parseFloat(v);
   if (isNaN(n)) return '';
@@ -92,9 +88,6 @@ function clampNote(v) {
   return c === n ? String(v).trim() : String(c);
 }
 
-// Bornage pendant la frappe : avant, seule la sortie du champ ramenait la
-// valeur entre 0 et 20, et on pouvait taper 411 (compté tel quel dans la
-// moyenne). Une saisie en cours valide ("", "12.", "15,") n'est pas touchée.
 function borneEnDirect(el) {
   const n = parseFloat(el.value);
   if (!isNaN(n) && (n > 20 || n < 0)) el.value = clampNote(el.value);
@@ -121,16 +114,12 @@ function escapeHtml(s) {
     ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
-// Colore la partie gauche de la piste d'un curseur (variable CSS --fill).
-// Firefox le fait tout seul avec ::-moz-range-progress.
 function paintRange(el) {
   const min = parseFloat(el.min), max = parseFloat(el.max);
   const pct = el.classList.contains('is-unset') ? 0 : (el.value - min) / (max - min) * 100;
   el.style.setProperty('--fill', pct + '%');
 }
 
-// Place le curseur d'une ligne sur la note saisie.
-// Sans note, il attend au milieu, grisé, sans remplissage.
 function syncRange(el, note) {
   const n = parseFloat(note);
   if (isNaN(n)) {
@@ -186,14 +175,12 @@ function render() {
       syncRange(rangeEl, row.note);
       save(); update();
     };
-    // "change" part à la sortie du champ : on nettoie alors la saisie (espaces, "12.")
     noteEl.onchange = e => {
       row.note = clampNote(e.target.value);
       e.target.value = row.note;
       syncRange(rangeEl, row.note);
       save(); update();
     };
-    // Pas de render() ici : reconstruire la ligne casserait le glissement en cours
     rangeEl.oninput = e => {
       row.note = e.target.value;
       noteEl.value = row.note;
@@ -224,7 +211,6 @@ function render() {
 }
 
 function update() {
-  // L'objectif dépend des notes : on le recalcule à chaque changement
   refreshTarget();
 
   const avg = computeAverage();
@@ -243,8 +229,6 @@ function update() {
   valueEl.classList.remove('is-empty');
   valueEl.textContent = fmt(avg.value);
   metaEl.textContent = `${avg.count} matière${avg.count > 1 ? 's' : ''} notée${avg.count > 1 ? 's' : ''}, coefficient total ${avg.coefSum}`;
-  // Pendant la frappe, une note négative (avant le bornage) donne une moyenne < 0 :
-  // on retombe alors sur la dernière mention au lieu de planter
   mentionEl.textContent = (MENTIONS.find(m => avg.value >= m.min) || MENTIONS[MENTIONS.length - 1]).label;
   mentionEl.hidden = false;
 }
@@ -255,13 +239,6 @@ function setResult(text, state) {
   el.className = 'field-result' + (state ? ' is-' + state : '');
 }
 
-/* Solveur inverse.
-   T  = somme des coefs pris en compte (matières notées + à venir)
-   K  = points déjà acquis (note x coef des matières notées)
-   Pc = coefs à venir non ★, Pp = coefs à venir ★, d = écart
-   Toutes les matières à venir non ★ ont la même note x, les ★ ont x + d :
-   x = (objectif.T - K - d.Pp) / (Pc + Pp)
-   Sans ★ (ou écart nul), on retombe sur l'ancien calcul : une note commune. */
 function solve(target, ecart) {
   if (isNaN(target) || target < 0 || target > 20) return { status: 'invalid' };
 
@@ -277,8 +254,6 @@ function solve(target, ecart) {
   const T = knownCoef + Pc + Pp;
   const d = ecart;
 
-  // Note commune sur toutes les épreuves restantes (comportement d'origine).
-  // Si toutes les matières à venir sont ★, l'écart n'a personne à qui s'appliquer.
   if (Pp === 0 || Pc === 0 || d === 0) {
     const needed = (target * T - K) / (Pc + Pp);
     if (needed > 20) return { status: 'unreachable', uniform: true, needed };
@@ -290,7 +265,6 @@ function solve(target, ecart) {
   let others = (target * T - K - d * Pp) / (Pc + Pp);
   let star = others + d;
 
-  // Les ★ ne peuvent pas dépasser 20 : on les bloque et on reporte le reste sur les autres
   if (star > 20) {
     star = 20;
     others = (target * T - K - 20 * Pp) / Pc;
@@ -298,7 +272,6 @@ function solve(target, ecart) {
     return { status: 'ok', others, star, names, capped: true };
   }
 
-  // Les ★ suffisent : 0 ailleurs, on cherche ce qu'il faut en ★
   if (others < 0) {
     star = (target * T - K) / Pp;
     if (star <= 0) return { status: 'reached' };
@@ -308,7 +281,6 @@ function solve(target, ecart) {
   return { status: 'ok', others, star, names };
 }
 
-// Transforme le résultat de solve() en phrase affichée sous l'objectif
 function describeSolution(res) {
   const list = res.names ? escapeHtml(res.names.join(', ')) : '';
   switch (res.status) {
@@ -335,7 +307,6 @@ function describeSolution(res) {
   }
 }
 
-// Recalculé à chaque saisie : un objectif vide efface simplement le résultat
 function refreshTarget() {
   const raw = document.getElementById('target').value;
   if (raw === '') {
@@ -378,7 +349,6 @@ targetEl.oninput = e => {
   objectif.target = borneEnDirect(e.target);
   saveObjectif(); refreshTarget();
 };
-// À la sortie du champ, l'objectif est ramené entre 0 et 20
 targetEl.onchange = e => {
   objectif.target = clampNote(e.target.value);
   e.target.value = objectif.target;
