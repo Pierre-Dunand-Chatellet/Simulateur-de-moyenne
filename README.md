@@ -66,9 +66,10 @@ s'ouvrent directement dans un navigateur.
   cartes sous 560 px.
 - Pas de framework : le tableau est reconstruit par une fonction de rendu, ce qui
   suffit largement pour une quinzaine de lignes.
-- Polices Syne (titres), Geist (texte) et JetBrains Mono (chiffres et étiquettes, pour que
-  les colonnes de notes restent alignées : `font-variant-numeric: tabular-nums`), embarquées
-  dans `fonts/` : aucune requête vers un service de polices. Mêmes neutres papier/encre et
+- Une seule police, Schibsted Grotesk (celle du portfolio), pour les titres, le texte, les
+  chiffres et les étiquettes ; les colonnes de notes restent alignées grâce à
+  `font-variant-numeric: tabular-nums`. Elle est embarquée dans `fonts/` (`fonts.css`, licence
+  OFL) : aucune requête vers un service de polices. Mêmes neutres papier/encre et
   même monogramme que le portfolio, dont le lien de retour part du logo.
 
 ## Attention aux coefficients
