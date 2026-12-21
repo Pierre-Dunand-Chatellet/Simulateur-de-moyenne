@@ -52,7 +52,7 @@ x = (objectif x coef_total - points_deja_acquis - d x coef_etoiles) / coef_des_e
 - Curseur de note 0 à 20 dans chaque ligne, note bornée entre 0 et 20.
 - Matières ★ à privilégier et écart réglable dans le bloc objectif.
 - Objectif recalculé en direct et sauvegardé avec l'écart.
-- Numéro de version sur `style.css` et `script.js` (`?v=20260919-1`) pour que le
+- Numéro de version sur `style.css` et `script.js` (`?v=` suivi de la date) pour que le
   cache du serveur ne serve pas l'ancien script avec la nouvelle page.
 
 ## Technique
